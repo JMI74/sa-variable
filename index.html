@@ -2517,15 +2517,17 @@ const SECTION_TITLES = {"0":"Mode d'emploi pour l'IA","1":"Glossaire et notation
   const refText = r => `§${r.section}${r.page ? `, page ${r.page}` : ''}`;
 
   function onBid(e) {
-    const bid = e.target.dataset && e.target.dataset.b;
-    if (!bid || st.solved || e.target.disabled) return;
+    // The tap may land on the red ♥ / ♦ span inside the button: take the button, not the span
+    const btn = e.target.closest('button[data-b]');
+    const bid = btn && btn.dataset.b;
+    if (!bid || st.solved || btn.disabled) return;
     const { node, bids } = st.ex;
     st.tries++;
     if (bids.includes(bid)) {
       st.ok++;
       st.solved = true;
       if (st.tries === 1) st.firstTry++;
-      e.target.classList.add('right');
+      btn.classList.add('right');
       const r = rowOf(node, bid);
       let txt = `<p><b>Bravo !</b> ${fmt(callName(bid))} : ${fmt(r.sens)} <span class="ref">(${refText(r)})</span></p>`;
       const others = bids.filter(b => b !== bid);
@@ -2536,8 +2538,8 @@ const SECTION_TITLES = {"0":"Mode d'emploi pour l'IA","1":"Glossaire et notation
       $('next').textContent = st.index === st.total ? 'Voir le résultat' : 'Main suivante';
     } else {
       st.ko++;
-      e.target.classList.add('wrong');
-      e.target.disabled = true;
+      btn.classList.add('wrong');
+      btn.disabled = true;
       const mine = rowOf(node, bid);
       const good = rowOf(node, bids[0]);
       let txt = mine
