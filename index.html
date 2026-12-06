@@ -2308,7 +2308,7 @@ const SECTION_TITLES = {"0":"Mode d'emploi pour l'IA","1":"Glossaire et notation
     return `<div class="chap"><label><input type="checkbox" ${own} checked> ${ch.num}. ${fmt(ch.title)}</label>${subs}</div>`;
   }).join('');
   function syncChapters() {
-    for (const box of document.querySelectorAll('[data-ch]')) {
+    for (const box of document.querySelectorAll('#groups [data-ch]')) {
       const subs = [...box.closest('.chap').querySelectorAll('[data-g]')];
       box.checked = subs.every(s => s.checked);
       box.indeterminate = !box.checked && subs.some(s => s.checked);
@@ -2612,8 +2612,9 @@ const SECTION_TITLES = {"0":"Mode d'emploi pour l'IA","1":"Glossaire et notation
     ...Object.keys(TREE.ch).filter(k => k.startsWith(ch.num + '.'))
       .map(k => ({ key: k, title: `${ch.num}. ${ch.title} — ${SECTION_TITLES[k] || k}`, ctx: '' })),
   ]);
-  $('doms').innerHTML = DOMAINS.map(d => `<button data-ch="${d.key}">${fmt(d.title)}</button>`).join('');
-  $('doms').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openDomain(b.dataset.ch); });
+  // data-dom, not data-ch: [data-ch] marks the chapter checkboxes of the training setup (syncChapters)
+  $('doms').innerHTML = DOMAINS.map(d => `<button data-dom="${d.key}">${fmt(d.title)}</button>`).join('');
+  $('doms').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openDomain(b.dataset.dom); });
   $('readDomains').onclick = () => show('setup');
   $('readBack').onclick = () => {
     // Back one call (a pass of the opponents that was skipped over goes with it)
